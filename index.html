@@ -4,29 +4,226 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Post</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f2f5;
+      color: #333;
+      padding: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #1a1a2e;
+    }
+
+    .section {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .section h2 {
+      margin-bottom: 15px;
+      color: #1a1a2e;
+      font-size: 1.2rem;
+    }
+
+    #postList {
+      list-style: none;
+      padding: 0;
+    }
+
+    #postList li {
+      padding: 12px 15px;
+      border-bottom: 1px solid #eee;
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    #postList li:last-child {
+      border-bottom: none;
+    }
+
+    #postList li span.post-id {
+      font-weight: 600;
+      color: #4361ee;
+      margin-right: 8px;
+    }
+
+    #postList li span.post-title {
+      font-weight: 500;
+    }
+
+    #postList li span.post-body {
+      display: block;
+      color: #666;
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .pagination span {
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      padding: 10px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      width: 100%;
+      margin-bottom: 10px;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #4361ee;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 10px 20px;
+      background: #4361ee;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: background 0.2s;
+      user-select: none;
+    }
+
+    .button:hover {
+      background: #3a56d4;
+    }
+
+    .button.danger {
+      background: #e63946;
+    }
+
+    .button.danger:hover {
+      background: #c5303c;
+    }
+
+    .button:disabled,
+    .button.disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .inline-form {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .inline-form input {
+      margin-bottom: 0;
+      flex: 1;
+    }
+
+    .result-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: #444;
+      min-height: 20px;
+    }
+
+    .result-box:empty {
+      display: none;
+    }
+
+    .success-msg {
+      color: #2d6a4f;
+      background: #d8f3dc;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    .error-msg {
+      color: #9b2226;
+      background: #fdd;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #888;
+    }
+  </style>
 </head>
 <body>
-  <h1>Simple Test App</h1>
+  <h1>Simple Post App</h1>
 
-  <h1>All Posts:</h1>
-  <ul id="postList"></ul>
-  <a class="button" onclick="prevPost()">Prev</a>
-  <a class="button" onclick="nextPage()">Next</a>
+  <div class="section">
+    <h2>All Posts</h2>
+    <div id="loadingIndicator" class="loading">Loading posts...</div>
+    <ul id="postList"></ul>
+    <div class="pagination">
+      <a class="button" onclick="prevPost()">Prev</a>
+      <span id="pageIndicator"></span>
+      <a class="button" onclick="nextPage()">Next</a>
+    </div>
+  </div>
 
-  <h2>Single Post</h2>
-  <input type="text" id="singlePostId">
-  <a class="button" onclick="getSinglePost()">Button</a>
-  <div id="singlePost"></div>
+  <div class="section">
+    <h2>Get Single Post</h2>
+    <div class="inline-form">
+      <input type="number" id="singlePostId" placeholder="Enter post ID" min="1">
+      <a class="button" onclick="getSinglePost()">Get Post</a>
+    </div>
+    <div id="singlePost" class="result-box"></div>
+  </div>
 
-  <h2>Create Post</h2>
-  <input type="text" id="titleValue" placeholder="Enter title">
-  <input type="text" id="bodyValue" placeholder="Enter body">
-  <a class="button" onclick="createPost()">Button</a>
-  <div id="createdPostContainer"></div>
+  <div class="section">
+    <h2>Create Post</h2>
+    <input type="text" id="titleValue" placeholder="Enter title">
+    <input type="text" id="bodyValue" placeholder="Enter body">
+    <a class="button" onclick="createPost()">Create</a>
+    <div id="createdPostContainer"></div>
+  </div>
 
-  <h2>Delete Post</h2>
-  <input type="text" id="deleteId" placeholder="Enter id">
-  <a class="button" onclick="deletePost()">Button</a>
+  <div class="section">
+    <h2>Delete Post</h2>
+    <div class="inline-form">
+      <input type="number" id="deleteId" placeholder="Enter post ID" min="1">
+      <a class="button danger" onclick="deletePost()">Delete</a>
+    </div>
+    <div id="deleteResult"></div>
+  </div>
 </body>
 <script src="index.js"></script>
 </html>

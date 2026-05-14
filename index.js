@@ -1,84 +1,82 @@
 const url = "https://jsonplaceholder.typicode.com/posts";
 
-// Get all post
-// Add pagination later
+// Get all posts
 let todos = [];
 async function getPosts() {
   try {
-    todos = await fetch(url)
-      .then((res) => res.json())
-      .then((res) => {
-        const postContainer = document.getElementById("postList");
-        // show first ten
-        const firstTen = res.slice(0, 10);
-        for (const element of firstTen) {
-          const list = document.createElement("li");
-          const listText = document.createTextNode(
-            element.id + " - " + element.title + " - " + element.body,
-          );
-          list.appendChild(listText); // set id for each later
-          postContainer.appendChild(list);
-        }
-        return res;
-      });
+    todos = await fetch(url).then((res) => res.json());
+    document.getElementById("loadingIndicator").style.display = "none";
+    displayPaginated(1);
   } catch (error) {
     console.log(error);
+    document.getElementById("loadingIndicator").textContent =
+      "Failed to load posts.";
   }
 }
 
 // Get single post
 async function getSinglePost() {
   const id = document.getElementById("singlePostId").value;
+  if (!id) return;
 
-  console.log(id);
+  const postContainer = document.getElementById("singlePost");
+  postContainer.textContent = "Loading...";
+
   try {
-    const todo = fetch(`${url}/${id}`)
-      .then((res) => res.json())
-      .then((res) => {
-        const postContainer = document.getElementById("singlePost");
-        const post = document.createElement("p");
-        const text = document.createTextNode(res.title + " - " + res.body);
-        post.appendChild(text);
-        postContainer.appendChild(post);
-      });
+    const res = await fetch(`${url}/${id}`).then((res) => res.json());
+    postContainer.innerHTML = "";
+    const title = document.createElement("strong");
+    title.textContent = res.title;
+    const body = document.createElement("p");
+    body.textContent = res.body;
+    body.style.marginTop = "6px";
+    postContainer.appendChild(title);
+    postContainer.appendChild(body);
   } catch (error) {
     console.log(error);
+    postContainer.textContent = "Could not find that post.";
   }
 }
 
 // Create post
 async function createPost() {
-  const title = document.getElementById("titleValue").value;
-  const body = document.getElementById("bodyValue").value;
+  const titleInput = document.getElementById("titleValue");
+  const bodyInput = document.getElementById("bodyValue");
+  const title = titleInput.value.trim();
+  const body = bodyInput.value.trim();
+
+  if (!title || !body) {
+    showMessage("createdPostContainer", "Please fill in both fields.", "error");
+    return;
+  }
+
   try {
-    const todo = fetch(url, {
+    const res = await fetch(url, {
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
       },
       method: "POST",
-      body: JSON.stringify({
-        title: title,
-        body: body,
-      }),
-    })
-      .then((res) => res.json())
-      .then((res) => {
-        const postContainer = document.getElementById("createdPostContainer");
-        const post = document.createElement("p");
-        const text = document.createTextNode(res.title + " - " + res.body);
-        post.appendChild(text);
-        postContainer.appendChild(post);
-      });
+      body: JSON.stringify({ title, body }),
+    }).then((res) => res.json());
+
+    showMessage(
+      "createdPostContainer",
+      `Post created — "${res.title}"`,
+      "success",
+    );
+    titleInput.value = "";
+    bodyInput.value = "";
   } catch (error) {
     console.log(error);
+    showMessage("createdPostContainer", "Failed to create post.", "error");
   }
 }
 
 // Update post
 async function updatePost(data, id) {
   try {
-    const todo = fetch(`${url}/${id}`, {
+    const res = await fetch(`${url}/${id}`, {
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
@@ -88,9 +86,8 @@ async function updatePost(data, id) {
         title: data.title,
         body: data.body,
       }),
-    })
-      .then((res) => res.json())
-      .then((res) => console.log(res));
+    }).then((res) => res.json());
+    console.log(res);
   } catch (error) {
     console.log(error);
   }
@@ -99,21 +96,22 @@ async function updatePost(data, id) {
 // Delete single Post
 async function deletePost() {
   const id = document.getElementById("deleteId").value;
+  if (!id) return;
+
   try {
-    const todo = fetch(`${url}/${id}`, {
-      method: {
+    await fetch(`${url}/${id}`, {
+      headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
       },
       method: "DELETE",
-    })
-      .then((res) => res.json())
-      .then((res) => {
-        console.log("Success", res);
-        alert("Successfully deleted");
-      });
+    });
+
+    showMessage("deleteResult", `Post #${id} deleted successfully.`, "success");
+    document.getElementById("deleteId").value = "";
   } catch (error) {
     console.log(error);
+    showMessage("deleteResult", "Failed to delete post.", "error");
   }
 }
 
@@ -127,14 +125,31 @@ function displayPaginated(page) {
   const items = todos.slice(begin, end);
   const postContainer = document.getElementById("postList");
   postContainer.replaceChildren();
+
   for (const element of items) {
     const list = document.createElement("li");
-    const listText = document.createTextNode(
-      element.id + " - " + element.title + " - " + element.body,
-    );
-    list.appendChild(listText); // set id for each later
+    const idSpan = document.createElement("span");
+    idSpan.className = "post-id";
+    idSpan.textContent = "#" + element.id;
+
+    const titleSpan = document.createElement("span");
+    titleSpan.className = "post-title";
+    titleSpan.textContent = element.title;
+
+    const bodySpan = document.createElement("span");
+    bodySpan.className = "post-body";
+    bodySpan.textContent = element.body;
+
+    list.appendChild(idSpan);
+    list.appendChild(titleSpan);
+    list.appendChild(bodySpan);
     postContainer.appendChild(list);
   }
+
+  // Update page indicator
+  const totalPages = Math.ceil(todos.length / itemsPerPage);
+  document.getElementById("pageIndicator").textContent =
+    `Page ${currentPage} of ${totalPages}`;
 }
 
 function prevPost() {
@@ -145,21 +160,22 @@ function prevPost() {
 }
 
 function nextPage() {
-  let totalPages = todos.length / itemsPerPage;
-  if (currentPage < totalPages) currentPage++;
-  displayPaginated(currentPage);
+  const totalPages = Math.ceil(todos.length / itemsPerPage);
+  if (currentPage < totalPages) {
+    currentPage++;
+    displayPaginated(currentPage);
+  }
 }
 
-// createPost({
-//   title: "Testing",
-//   body: "Testing",
-// });
-
-// getSinglePost(1)
-
-// updatePost({ body: "Testing" }, 1);
-
-// deletePost(1);
+// Helper to show success/error messages in the UI
+function showMessage(containerId, text, type) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = "";
+  const msg = document.createElement("div");
+  msg.className = type === "success" ? "success-msg" : "error-msg";
+  msg.textContent = text;
+  container.appendChild(msg);
+}
 
 getPosts().finally(() => {
   console.log(todos);
