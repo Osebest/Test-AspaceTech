@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post</title>
+</head>
+<body>
+  <h1>Simple Test App</h1>
+
+  <h1>All Posts:</h1>
+  <ul id="postList"></ul>
+  <a class="button" onclick="prevPost()">Prev</a>
+  <a class="button" onclick="nextPage()">Next</a>
+
+  <h2>Single Post</h2>
+  <input type="text" id="singlePostId">
+  <a class="button" onclick="getSinglePost()">Button</a>
+  <div id="singlePost"></div>
+
+  <h2>Create Post</h2>
+  <input type="text" id="titleValue" placeholder="Enter title">
+  <input type="text" id="bodyValue" placeholder="Enter body">
+  <a class="button" onclick="createPost()">Button</a>
+  <div id="createdPostContainer"></div>
+
+  <h2>Delete Post</h2>
+  <input type="text" id="deleteId" placeholder="Enter id">
+  <a class="button" onclick="deletePost()">Button</a>
+</body>
+<script src="index.js"></script>
+</html>
